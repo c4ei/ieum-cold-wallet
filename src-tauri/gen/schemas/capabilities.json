@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"No network, shell, clipboard, or filesystem plugin capabilities.","local":true,"windows":["main"],"permissions":["core:default"]}}

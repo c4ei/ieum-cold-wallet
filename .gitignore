@@ -1,0 +1,11 @@
+node_modules/
+dist/
+src-tauri/target/
+*.vault.json
+*.signed.json
+*.unsigned.json
+*.key
+*.password
+.env
+.DS_Store
+
