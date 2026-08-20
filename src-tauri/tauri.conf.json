@@ -1,9 +1,9 @@
 {
   "$schema":"https://schema.tauri.app/config/2",
   "productName":"IEUM Cold Wallet",
-  "version":"0.2.2",
+  "version":"0.2.3",
   "identifier":"name.aah.ieum.coldwallet",
   "build":{"beforeDevCommand":"npm run dev","devUrl":"http://localhost:1420","beforeBuildCommand":"npm run build","frontendDist":"../dist"},
   "app":{"windows":[{"title":"IEUM Cold Wallet — Offline Signer","width":1180,"height":820,"minWidth":860,"minHeight":650}],"security":{"csp":"default-src 'self'; connect-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'"}},
-  "bundle":{"active":true,"targets":"all","icon":[]}
+  "bundle":{"active":true,"targets":"all","icon":["icons/32x32.png","icons/128x128.png","icons/128x128@2x.png","icons/icon.icns","icons/icon.ico"]}
 }
