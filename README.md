@@ -1,4 +1,4 @@
-# IEUM Cold Wallet v0.1.2
+# IEUM Cold Wallet v0.2.2
 
 IEUM Chain ID `21004` 전용 USB 기반 오프라인 거래 서명기입니다. 개인키는 Argon2id와
 XChaCha20-Poly1305로 암호화되며 앱은 RPC, HTTP, shell, clipboard 권한을 요청하지 않습니다.
@@ -13,6 +13,8 @@ XChaCha20-Poly1305로 암호화되며 앱은 RPC, HTTP, shell, clipboard 권한�
 - 공개 주소만 비밀번호 없이 확인
 - IEUM Mainnet Chain ID, 주소, 수량, 수수료 검토
 - EIP-155 legacy raw transaction 오프라인 서명
+- 한국어·영어·러시아어·중국어·힌디어 UI
+- 초보자를 위한 3단계 진행 안내와 IEUM 궤도 로고
 - CSP `connect-src 'none'` 및 Tauri 네트워크/셸 플러그인 미사용
 - 포커스를 잃으면 비밀번호 입력 제거, 서명 직후 비밀 메모리 zeroize
 
