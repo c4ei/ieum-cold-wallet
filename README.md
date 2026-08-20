@@ -1,80 +1,69 @@
-# IEUM Cold Wallet v0.2.3
+# IEUM Cold Wallet v0.2.4
 
-IEUM Chain ID `21004` 전용 USB 기반 오프라인 거래 서명기입니다. 개인키는 Argon2id와
-XChaCha20-Poly1305로 암호화되며 앱은 RPC, HTTP, shell, clipboard 권한을 요청하지 않습니다.
+<p align="center"><img src="src/assets/ieum-orbit-logo.png" width="150" alt="IEUM Cold Wallet 로고"></p>
+<p align="center"><strong>인터넷 없이 IEUM 거래를 확인하고 서명하는 데스크톱 지갑</strong></p>
+<p align="center"><a href="https://github.com/c4ei/ieum-cold-wallet/releases/tag/cold-wallet-latest">최신 버전 다운로드</a> · <a href="docs/USER_GUIDE_KO.md">초보자 사용설명서</a> · <a href="SECURITY.md">보안 안내</a></p>
 
-> 이 소프트웨어는 Secure Element가 있는 하드웨어 지갑이 아닙니다. 큰 금액을 보관하기
-> 전에 독립 보안 검토, 소액 송금, 백업 복구 훈련을 완료하세요.
+## 무엇을 하는 앱인가요?
 
-## 현재 기능
+IEUM Cold Wallet은 개인키를 암호화된 금고 파일에 보관하고 거래 서명을 오프라인에서 처리합니다. 인터넷에 연결된 일반 지갑은 보낼 거래를 준비하고, 이 앱은 그 내용을 눈으로 확인한 뒤 서명합니다.
 
-- 운영체제 CSPRNG를 사용한 secp256k1 계정 생성
-- Argon2id(64 MiB, 3회) + XChaCha20-Poly1305 `vault v2`
-- 공개 주소만 비밀번호 없이 확인
-- IEUM Mainnet Chain ID, 주소, 수량, 수수료 검토
+개인키와 금고 비밀번호는 서명 결과에 포함되지 않습니다. 앱도 인터넷·셸·클립보드 권한을 사용하지 않습니다.
+
+> 이 앱은 Secure Element가 들어간 Ledger 같은 하드웨어 지갑은 아닙니다. 큰 금액을 넣기 전에 반드시 소액으로 생성 → 입금 → 서명 → 전송 과정을 시험하세요.
+
+## 다운로드
+
+[최신 Release](https://github.com/c4ei/ieum-cold-wallet/releases/tag/cold-wallet-latest)에는 현재 버전의 설치 파일만 유지됩니다.
+
+| 운영체제 | 다운로드 파일 |
+| --- | --- |
+| Windows 10/11 64비트 | `IEUM-Cold-Wallet-Windows-x64.exe` |
+| Apple Silicon Mac | `IEUM-Cold-Wallet-macOS-Apple-Silicon.dmg` |
+| Intel Mac | `IEUM-Cold-Wallet-macOS-Intel.dmg` |
+| Linux x86_64 | `IEUM-Cold-Wallet-Linux-x86_64.AppImage` |
+
+설치부터 첫 서명까지는 **[초보자 사용설명서](docs/USER_GUIDE_KO.md)**를 따라가면 됩니다.
+
+## 현재 지원하는 기능
+
+- IEUM Mainnet 전용(Chain ID `21004`)
+- 새 IEUM 주소와 암호화 금고 만들기
+- 비밀번호를 입력하지 않고 내 주소 확인
+- 받을 주소·보낼 수량·수수료 확인
 - EIP-155 legacy raw transaction 오프라인 서명
-- 한국어·영어·러시아어·중국어·힌디어 UI
-- 초보자를 위한 3단계 진행 안내와 IEUM 궤도 로고
-- CSP `connect-src 'none'` 및 Tauri 네트워크/셸 플러그인 미사용
-- 포커스를 잃으면 비밀번호 입력 제거, 서명 직후 비밀 메모리 zeroize
+- 한국어·영어·러시아어·중국어·힌디어 화면
+- Windows, macOS Intel/Apple Silicon, Linux 자동 빌드
 
-## 개발 검증
+## 개발자 확인
 
 ```bash
 npm ci
 npm run build
 cd src-tauri
 cargo fmt --all --check
-cargo clippy --all-targets --locked -- -D warnings
-cargo test --locked
-```
-
-개발 실행:
-
-```bash
-npm run tauri dev
-```
-
-Windows 설치 파일 생성:
-
-```powershell
-npm ci
+cargo clippy --all-targets -- -D warnings
+cargo test
+cd ..
 npm run tauri build
 ```
 
-## unsigned 거래 형식
+## 새 버전 배포
 
-모든 숫자 금액은 JavaScript 정밀도 손실을 피하기 위해 10진수 문자열로 전달합니다.
+`main`에 검증된 변경을 반영한 뒤 버전 태그를 올리면 네 운영체제용 설치 파일이 자동 생성됩니다.
 
-```json
-{
-  "chain_id": 21004,
-  "nonce": 0,
-  "gas_price": "1000000000000",
-  "gas_limit": 21000,
-  "to": "0x1111111111111111111111111111111111111111",
-  "value": "1000000000000000000",
-  "data": "0x"
-}
+```bash
+git tag -a v0.2.4 -m "IEUM Cold Wallet v0.2.4"
+git push origin v0.2.4
 ```
 
-## USB 운영 원칙
+Actions가 성공하면 `cold-wallet-latest` Release가 새 파일로 교체됩니다. 과거 설치 파일은 해당 최신 Release에 남지 않습니다.
 
-1. 전용 오프라인 PC에서 앱과 금고를 생성합니다.
-2. 금고 백업 2개와 비밀번호 기록을 서로 다른 장소에 보관합니다.
-3. 온라인 PC에서는 unsigned 거래만 만들고 별도 전달 USB로 옮깁니다.
-4. 오프라인 PC에서 주소·금액·수수료를 확인하고 서명합니다.
-5. signed raw transaction만 온라인 PC로 가져와 전파합니다.
-6. `.vault.json`, 비밀번호, 개인키는 Git·클라우드·메신저에 올리지 않습니다.
+## 꼭 알아둘 점
 
-USB 무인 AutoRun은 의도적으로 지원하지 않습니다. 사용자가 직접 실행하거나 신뢰하는
-전용 PC의 실행 도우미를 사용해야 합니다.
+- `.vault.json`과 비밀번호를 같은 USB 또는 같은 장소에 보관하지 마세요.
+- 금고 파일, 비밀번호, 개인키를 GitHub·클라우드·메신저에 올리지 마세요.
+- 현재 버전은 거래를 네트워크에 전송하지 않습니다. 서명 결과는 온라인 IEUM Wallet 또는 호환 RPC 도구에서 전송해야 합니다.
+- 설치 파일은 아직 코드 서명되지 않아 Windows SmartScreen 또는 macOS 경고가 나타날 수 있습니다.
 
-## 출시 전 필수 작업
-
-- IEUM Chain의 raw transaction decoder와 교차 호환 테스트
-- nonce 만료/재사용 방지 정책
-- vault 원자적 저장과 파일 권한 강화
-- Windows 코드 서명과 재현 가능한 release
-- 백업·복원 UI 및 변경 불가능한 감사 로그
-- 독립 암호·공급망 보안 검토
+라이선스: [MIT](LICENSE)

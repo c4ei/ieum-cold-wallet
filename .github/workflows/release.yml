@@ -1,0 +1,125 @@
+name: Build latest installers
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cold-wallet-latest-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux x64
+            os: ubuntu-22.04
+            artifact: installer-linux-x64
+            bundles: appimage
+          - name: Windows x64
+            os: windows-2025
+            artifact: installer-windows-x64
+            bundles: nsis
+          - name: macOS Intel
+            os: macos-15-intel
+            artifact: installer-macos-intel
+            bundles: dmg
+          - name: macOS Apple Silicon
+            os: macos-15
+            artifact: installer-macos-arm64
+            bundles: dmg
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install Linux build packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Install exact JavaScript dependencies
+        run: npm ci
+
+      - name: Build installer
+        run: npm run tauri build -- --bundles ${{ matrix.bundles }}
+
+      - name: Collect Linux installer
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p release-assets
+          cp src-tauri/target/release/bundle/appimage/*.AppImage release-assets/IEUM-Cold-Wallet-Linux-x86_64.AppImage
+
+      - name: Collect Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force release-assets | Out-Null
+          Copy-Item 'src-tauri/target/release/bundle/nsis/*-setup.exe' 'release-assets/IEUM-Cold-Wallet-Windows-x64.exe'
+
+      - name: Collect Intel Mac installer
+        if: matrix.artifact == 'installer-macos-intel'
+        run: |
+          mkdir -p release-assets
+          cp src-tauri/target/release/bundle/dmg/*.dmg release-assets/IEUM-Cold-Wallet-macOS-Intel.dmg
+
+      - name: Collect Apple Silicon Mac installer
+        if: matrix.artifact == 'installer-macos-arm64'
+        run: |
+          mkdir -p release-assets
+          cp src-tauri/target/release/bundle/dmg/*.dmg release-assets/IEUM-Cold-Wallet-macOS-Apple-Silicon.dmg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: release-assets/*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Replace latest release
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: installer-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Create checksums
+        working-directory: release-assets
+        run: sha256sum * > SHA256SUMS.txt
+
+      - name: Replace stable latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          gh release delete cold-wallet-latest --cleanup-tag --yes || true
+          git tag -f cold-wallet-latest "$GITHUB_SHA"
+          git push origin refs/tags/cold-wallet-latest --force
+          gh release create cold-wallet-latest release-assets/* \
+            --title "IEUM Cold Wallet ${version}" \
+            --notes-file .github/release-notes.md \
+            --latest
