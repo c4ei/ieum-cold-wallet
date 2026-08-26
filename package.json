@@ -1,7 +1,7 @@
 {
   "name": "ieum-cold-wallet",
   "private": true,
-  "version": "0.2.4",
+  "version": "1.0.1-0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,10 +9,12 @@
     "tauri": "tauri"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2.8.0"
+    "@tauri-apps/api": "^2.8.0",
+    "qrcode": "^1.5.4"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.8.4",
+    "@types/qrcode": "^1.5.5",
     "typescript": "^5.8.3",
     "vite": "^7.1.3"
   }
