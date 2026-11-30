@@ -1,4 +1,4 @@
-# IEUM Cold Wallet v1.0.1.0
+# IEUM Cold Wallet v1.0.1.1
 
 <p align="center"><img src="src/assets/ieum-orbit-logo.png" width="150" alt="IEUM Cold Wallet 로고"></p>
 <p align="center"><strong>인터넷 없이 IEUM 거래를 확인하고 서명하는 데스크톱 지갑</strong></p>
@@ -53,8 +53,8 @@ npm run tauri build
 `main`에 검증된 변경을 반영한 뒤 버전 태그를 올리면 네 운영체제용 설치 파일이 자동 생성됩니다.
 
 ```bash
-git tag -a v1.0.1.0 -m "IEUM Cold Wallet v1.0.1.0"
-git push origin v1.0.1.0
+git tag -a v1.0.1.1 -m "IEUM Cold Wallet v1.0.1.1"
+git push origin v1.0.1.1
 ```
 
 Actions가 성공하면 `cold-wallet-latest` Release가 새 파일로 교체됩니다. 과거 설치 파일은 해당 최신 Release에 남지 않습니다.

@@ -184,18 +184,41 @@ fn ieum(wei: u128) -> String {
 }
 #[tauri::command]
 fn review_transaction(transaction: UnsignedTx) -> Result<String, String> {
-    let (value, gas_price, _) = tx_values(&transaction)?;
+    let (value, gas_price, data) = tx_values(&transaction)?;
     let fee = gas_price
         .checked_mul(transaction.gas_limit as u128)
         .ok_or("수수료가 범위를 넘습니다.")?;
     Ok(format!(
-        "네트워크: IEUM Mainnet ({})\nNonce: {}\n받는 주소: {}\n수량: {} IEUM\n최대 수수료: {} IEUM",
+        "네트워크: IEUM Mainnet ({})\nNonce: {}\n받는 주소: {}\n수량: {} IEUM\n최대 수수료: {} IEUM{}",
         transaction.chain_id,
         transaction.nonce,
         transaction.to,
         ieum(value),
-        ieum(fee)
+        ieum(fee),
+        data_summary(&transaction.to, &data)
     ))
+}
+
+// 계약 호출이 섞인 거래를 단순 송금처럼 보이지 않게 확인 화면에 따로 알린다.
+const IEUM_NAMES_CONTRACT: &str = "0x0336e6a1ff78f930acb6abd87783a27f50e6b97f";
+fn data_summary(to: &str, data: &[u8]) -> String {
+    if data.is_empty() {
+        return String::new();
+    }
+    let selector = if data.len() >= 4 {
+        format!("0x{}", hex::encode(&data[..4]))
+    } else {
+        "(4바이트 미만)".into()
+    };
+    let target = if to.eq_ignore_ascii_case(IEUM_NAMES_CONTRACT) {
+        " · 대상: .ieum 이름 계약"
+    } else {
+        ""
+    };
+    format!(
+        "\n\n⚠ 계약 호출 포함: {}바이트, 함수 {selector}{target}\n단순 송금이 아닙니다. 이 거래를 만든 곳과 목적을 확인한 뒤 서명하세요.",
+        data.len()
+    )
 }
 
 fn rlp_int(stream: &mut RlpStream, value: u128) {
@@ -312,5 +335,31 @@ mod tests {
             data: "0x".into(),
         };
         assert!(review_transaction(tx).unwrap_err().contains("21004"));
+    }
+    #[test]
+    fn review_warns_contract_call() {
+        let plain = UnsignedTx {
+            chain_id: CHAIN_ID,
+            nonce: 0,
+            gas_price: "1".into(),
+            gas_limit: 21000,
+            to: format!("0x{}", "11".repeat(20)),
+            value: "1".into(),
+            data: "0x".into(),
+        };
+        assert!(
+            !review_transaction(plain.clone())
+                .unwrap()
+                .contains("계약 호출")
+        );
+        let call = UnsignedTx {
+            to: "0x0336E6A1ff78F930aCB6Abd87783A27F50e6B97f".into(),
+            gas_limit: 200000,
+            data: "0x12345678abcd".into(),
+            ..plain
+        };
+        let text = review_transaction(call).unwrap();
+        assert!(text.contains("계약 호출 포함: 6바이트, 함수 0x12345678"));
+        assert!(text.contains(".ieum 이름 계약"));
     }
 }

@@ -1,6 +1,6 @@
 [package]
 name = "ieum-cold-wallet"
-version = "1.0.1-0"
+version = "1.0.1-1"
 description = "IEUM offline transaction signer"
 authors = ["c4ei"]
 edition = "2024"
